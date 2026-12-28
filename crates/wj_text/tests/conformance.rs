@@ -1,4 +1,5 @@
-//! Conformance fixtures for `wj-text`: font fallback, metrics, line breaking and text accessibility.
+//! Conformance fixtures for `wj-text`: font fallback, metrics, line breaking, text accessibility and
+//! engine behavior (cache, startup cost, degenerate input).
 //!
 //! Oracles come from the embedded font's own tables (cmap, hmtx, hhea/OS/2 via `ttf-parser`), so
 //! the fixtures need no extra font files and no system fonts, and give the same answer on every
@@ -6,9 +7,10 @@
 //! land on which line, not just how many lines there are.
 use std::collections::BTreeMap;
 
+use wj_layout::TextMeasure;
 use wj_paint::{TextLayout, TextLayouter};
 use wj_scene::{Role, Scene, Semantics, TextProps};
-use wj_text::{TextEngine, DEFAULT_FONT};
+use wj_text::{SharedText, TextEngine, DEFAULT_FONT};
 
 /// Font id `wj-text` gives the embedded font (stable across runs and processes).
 const EMBEDDED_FONT_ID: u64 = 1;
@@ -222,4 +224,35 @@ fn an_unlabeled_button_is_reported() {
     let issues = s.audit_semantics();
     assert_eq!(issues.len(), 1, "{issues:?}");
     assert!(issues[0].contains("no accessible name"), "{issues:?}");
+}
+
+// ---------------------------------------------------------------- engine
+
+#[test]
+fn layouts_are_cached_and_measure_shares_the_cache() {
+    let m = SharedText(std::cell::RefCell::new(TextEngine::new()));
+    let a = m.measure("cache me", 14.0, None);
+    assert_eq!(a, m.measure("cache me", 14.0, None));
+    assert_eq!(m.0.borrow().cached(), 1);
+    m.measure("cache me", 15.0, None);
+    assert_eq!(m.0.borrow().cached(), 2);
+}
+
+#[test]
+fn startup_does_not_scan_system_fonts() {
+    let t = std::time::Instant::now();
+    TextEngine::new().layout("warm", 14.0, None);
+    let ms = t.elapsed().as_secs_f64() * 1e3;
+    println!("embedded-font engine: first layout {ms:.1} ms");
+    // The spike measured 165-735 ms for the first layout with system font discovery.
+    assert!(ms < 150.0, "first layout took {ms:.1} ms");
+}
+
+#[test]
+fn empty_and_whitespace_text_do_not_panic() {
+    let mut e = TextEngine::new();
+    for s in ["", " ", "\n", "a\nb"] {
+        let l = e.layout(s, 14.0, Some(50.0));
+        assert!(l.width.is_finite() && l.height.is_finite());
+    }
 }
