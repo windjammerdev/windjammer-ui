@@ -114,7 +114,7 @@ objc = { version = "0.2", optional = true }
 cocoa = { version = "0.27", optional = true }
 
 # Mobile platform (Android)
-jni = { version = "0.21", optional = true }
+jni = { version = "0.22", optional = true }
 
 # WASM utilities
 console_error_panic_hook = { version = "0.1", optional = true }
