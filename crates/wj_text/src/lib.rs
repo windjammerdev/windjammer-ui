@@ -94,7 +94,7 @@ impl TextEngine {
                 }
             }
         }
-        let out = Arc::new(TextLayout { width: layout.full_width(), height: layout.height(), runs });
+        let out = Arc::new(TextLayout { width: layout.width(), height: layout.height(), runs });
         self.cache.insert(key, out.clone());
         out
     }
