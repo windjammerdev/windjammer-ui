@@ -7322,7 +7322,7 @@ dependencies = [
 
 [[package]]
 name = "windjammer-ui"
-version = "0.4.12"
+version = "0.4.13"
 dependencies = [
  "cocoa",
  "console_error_panic_hook",
@@ -7354,7 +7354,7 @@ dependencies = [
 
 [[package]]
 name = "windjammer-ui-macro"
-version = "0.4.12"
+version = "0.4.13"
 dependencies = [
  "proc-macro2",
  "quote",
