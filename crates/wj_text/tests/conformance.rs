@@ -124,11 +124,11 @@ fn lines_break_at_spaces_when_the_next_word_does_not_fit() {
     let mut e = TextEngine::new();
     let two = e.layout("abc abc", 16.0, None).width;
     let text = "abc abc abc abc abc";
-    let l = e.layout(text, 16.0, Some(two + 0.5));
+    let max_width = two + 0.5;
+    let l = e.layout(text, 16.0, Some(max_width));
     assert_eq!(lines(&l, text), ["abc abc", "abc abc", "abc"]);
-    // The reported width includes the trailing space that hangs at the end of a wrapped line.
-    let space = e.layout(" ", 16.0, None).width;
-    assert!(l.width <= two + space + 0.5, "no line is wider than the limit plus its hanging space: {}", l.width);
+    // Hanging whitespace at the end of a wrapped line is not counted, so the reported width honors the limit.
+    assert!(l.width <= max_width, "wrapped width {} exceeds max_width {max_width}", l.width);
 }
 
 #[test]
