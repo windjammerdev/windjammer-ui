@@ -87,7 +87,7 @@ pub struct Signal<T: Clone> {
     id: SignalId,
     value: Rc<RefCell<T>>,
     // Use SmallVec to avoid heap allocation for <= 4 subscribers
-    subscribers: Rc<RefCell<SmallVec<[EffectId; 4]>>>,
+    subscribers: Rc<RefCell<SmallVec<EffectId, 4>>>,
 }
 
 impl<T: Clone> Signal<T> {
@@ -149,7 +149,7 @@ impl<T: Clone> Signal<T> {
 pub struct CopySignal<T: Copy> {
     id: SignalId,
     value: Rc<RefCell<T>>,
-    subscribers: Rc<RefCell<SmallVec<[EffectId; 4]>>>,
+    subscribers: Rc<RefCell<SmallVec<EffectId, 4>>>,
 }
 
 impl<T: Copy> CopySignal<T> {
